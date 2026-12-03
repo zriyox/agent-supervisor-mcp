@@ -227,3 +227,16 @@ GUI clients (Claude Desktop, Cursor, Windsurf) are not automatic registration ta
 Nothing to do by hand. At start the server asks the registry in the background; a newer version is installed by a detached `npm i -g` into the same global path, the running session is untouched and the next session starts on it. Only a copy that `npm i -g` installed is touched; a git checkout or an `npx` copy is left alone. The skill does the same: every start copies it into the existing skill directories, backing up an edited file as `SKILL.md.bak-<timestamp>`.
 
 When the install fails (a global directory that needs sudo) the `update` field says why and `npm install -g agent-supervisor-mcp@latest` by hand still works. Versions up to 0.6.1 only notify; upgrade by hand once and it is automatic from then on. After changing Node versions/install prefixes, setup repairs old package-generated paths and verifies command/args through client read-back. Custom, disabled and project registrations are preserved with a repair warning. To run the setup again: `agent-supervisor-setup` (`--skill-only` / `--mcp-only` / `--dry-run`). Manual registration failures exit nonzero; automatic installs warn without failing npm. A skill write failure does not prevent MCP registration. Set `CLAUDE_BIN` / `CODEX_BIN` for off-PATH CLIs. Skill locations follow `CLAUDE_CONFIG_DIR` / `CODEX_HOME`.
+
+### Turning it all off
+
+To keep the package from checking the registry or changing anything on its own, set these four:
+
+| Variable | Turns off | Set it in |
+|---|---|---|
+| `AGENT_SUPERVISOR_NO_UPDATE_CHECK=1` | The registry check at start; with no check there is no automatic install either | the MCP config's `env` |
+| `AGENT_SUPERVISOR_NO_AUTO_UPDATE=1` | The background `npm i -g`; set alone, the version is still checked and the `update` field still says when one is out | the MCP config's `env` |
+| `AGENT_SUPERVISOR_SKIP_SKILL_SYNC=1` | Copying the skill into the existing skill directories at every server start | the MCP config's `env` |
+| `AGENT_SUPERVISOR_SKIP_SETUP=1` | The postinstall after `npm i -g` (MCP registration, skill files) | the shell that runs `npm i -g` |
+
+Upgrades, registration and the skill are then by hand: `npm install -g agent-supervisor-mcp@latest`, and `agent-supervisor-setup` when needed.

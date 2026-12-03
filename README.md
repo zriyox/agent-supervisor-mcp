@@ -159,7 +159,7 @@ Everything lives under `~/.agent-supervisor` (a machine upgraded from codex-supe
 
 The remaining variables, the seven worker states and the cache directories the sandbox opens by default are in the [reference](docs/reference.en.md).
 
-Updates take care of themselves. At start the server asks the registry in the background and, if there is a newer version, a detached process runs `npm i -g`. The running session is untouched and the next one starts on the new version. This only applies to a global install.
+Updates take care of themselves. At start the server asks the registry in the background and, if there is a newer version, a detached process runs `npm i -g`. The running session is untouched and the next one starts on the new version. This only applies to a global install. To turn all of it off, see [Turning it all off](docs/reference.en.md#turning-it-all-off).
 
 Uninstall:
 
