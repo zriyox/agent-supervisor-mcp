@@ -233,6 +233,19 @@ GUI 客户端（Claude Desktop、Cursor、Windsurf）不在本安装器的自动
 
 装失败（全局目录要 sudo）时 `update` 字段带原因，手动 `npm install -g agent-supervisor-mcp@latest`。0.6.1 及以前只提醒不自动装，手动升一次就进自动了。换 Node/安装前缀后，setup 会修复本包生成的旧入口，并读回核对 command/args；已有自定义、disabled、project配置保留并提示处理，不擅自覆盖。重跑安装：`agent-supervisor-setup`（`--skill-only` / `--mcp-only` / `--dry-run`）。手动注册失败返回非0，自动安装保持成功但打印warning；skill写入失败仍继续尝试MCP注册；没找到CLI时可设 `CLAUDE_BIN` / `CODEX_BIN`。skill路径跟随 `CLAUDE_CONFIG_DIR` / `CODEX_HOME`。
 
+### 全部关掉
+
+要让本包不联网查版本、不自己改任何东西，设下面四个：
+
+| 变量 | 关掉什么 | 设在哪 |
+|---|---|---|
+| `AGENT_SUPERVISOR_NO_UPDATE_CHECK=1` | 启动时查 npm registry；不查也就不会自动装 | MCP 配置的 `env` |
+| `AGENT_SUPERVISOR_NO_AUTO_UPDATE=1` | 后台 `npm i -g`；单设它时仍会查版本，在 `update` 字段里提醒 | MCP 配置的 `env` |
+| `AGENT_SUPERVISOR_SKIP_SKILL_SYNC=1` | server 每次启动把 skill 刷进已有的 skill 目录 | MCP 配置的 `env` |
+| `AGENT_SUPERVISOR_SKIP_SETUP=1` | `npm i -g` 之后的 postinstall（注册 MCP、写 skill） | 执行 `npm i -g` 的 shell |
+
+之后升级、注册和 skill 都靠手动：`npm install -g agent-supervisor-mcp@latest`，再按需跑 `agent-supervisor-setup`。
+
 ## Windows
 
 - npm 装的 CLI 是 `codex.cmd`，Node 拒绝直接 spawn 它。这里绕到 `node_modules/@openai/codex/bin/codex.js` 用 `node` 起，不用 `shell: true`，那样取消时只杀得掉 shell。
